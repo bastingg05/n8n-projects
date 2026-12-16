@@ -1,0 +1,283 @@
+{
+  "name": "My News Robot",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "07d9d489-89ff-4c1c-9a5d-4ae78dcc6fe5",
+      "name": "Test button"
+    },
+    {
+      "parameters": {
+        "url": "https://www.thehindu.com/news/national/kerala/feeder/default.rss",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "45b6908a-61f0-4d88-a335-0293f957f914",
+      "name": "Kerala news"
+    },
+    {
+      "parameters": {
+        "url": "https://www.thehindu.com/news/national/feeder/default.rss",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        200
+      ],
+      "id": "00a5c04f-8e72-4835-ae41-dc5983f6c6a6",
+      "name": "India news"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "id": "8ef9c430-2aeb-46a3-872f-4e6e0945f609",
+      "name": "Top 5 Kerala"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        480,
+        200
+      ],
+      "id": "eab70c11-d3ca-4381-9cf0-74689268c77e",
+      "name": "Top 5 India"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        100
+      ],
+      "id": "08e66003-4731-4f8e-9103-2d1a71038f5c",
+      "name": "Combine Kerala + India"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "title"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        960,
+        100
+      ],
+      "id": "36cb334e-5abc-4c40-99b2-da647203b8ab",
+      "name": "Join into one list"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "753a393b-34ed-4927-86ee-1b9afd7e3800",
+              "name": "message",
+              "value": "=📰 *Today's top news*\n\n🌴 *Kerala*\n{{ $json.title.slice(0, 5).map((t, i) => (i + 1) + '. ' + t).join('\\n') }}\n\n🇮🇳 *India*\n{{ $json.title.slice(5).map((t, i) => (i + 1) + '. ' + t).join('\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1200,
+        100
+      ],
+      "id": "75978e91-eac2-4b7f-adeb-4a5997c95d24",
+      "name": "Write the message"
+    },
+    {
+      "parameters": {
+        "fromEmail": "you@example.com",
+        "toEmail": "you@example.com",
+        "subject": "📰 Today's top news: Kerala & India",
+        "emailFormat": "text",
+        "text": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1440,
+        100
+      ],
+      "id": "9a432ad7-d520-47b9-a34d-7131285e7d7f",
+      "name": "Email me the news",
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        200
+      ],
+      "id": "bd3e1c4c-d22e-4d6a-8923-dfca020763fb",
+      "name": "Every day at 7 PM"
+    }
+  ],
+  "connections": {
+    "Test button": {
+      "main": [
+        [
+          {
+            "node": "Kerala news",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "India news",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kerala news": {
+      "main": [
+        [
+          {
+            "node": "Top 5 Kerala",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "India news": {
+      "main": [
+        [
+          {
+            "node": "Top 5 India",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Top 5 Kerala": {
+      "main": [
+        [
+          {
+            "node": "Combine Kerala + India",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Top 5 India": {
+      "main": [
+        [
+          {
+            "node": "Combine Kerala + India",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Combine Kerala + India": {
+      "main": [
+        [
+          {
+            "node": "Join into one list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join into one list": {
+      "main": [
+        [
+          {
+            "node": "Write the message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the message": {
+      "main": [
+        [
+          {
+            "node": "Email me the news",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every day at 7 PM": {
+      "main": [
+        [
+          {
+            "node": "Kerala news",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "India news",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Asia/Kolkata"
+  }
+}
